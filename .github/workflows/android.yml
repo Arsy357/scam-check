@@ -1,0 +1,70 @@
+name: Android
+
+on:
+  pull_request:
+    paths: ["apps/android/**", "apps/ai/app/rules.py", ".github/workflows/android.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/android/**", "apps/ai/app/rules.py", ".github/workflows/android.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/android
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --console=plain
+      - name: Prove the app cannot go online
+        run: |
+          for apk in app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release-unsigned.apk; do
+            permissions=$("$ANDROID_HOME"/build-tools/36.0.0/aapt2 dump permissions "$apk")
+            echo "$permissions"
+            if echo "$permissions" | grep -E 'android.permission.(INTERNET|READ_SMS|RECEIVE_SMS|READ_CONTACTS)'; then
+              echo "This app promises not to ask for that permission."; exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verglas-app
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+
+  phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Turn on fast virtual phones
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          working-directory: apps/android
+          script: |
+            ./gradlew connectedDebugAndroidTest --console=plain || (adb logcat -d | grep -iE 'verglas|AndroidRuntime' | tail -80; exit 1)
+            adb pull /sdcard/verglas screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-screenshots
+          path: apps/android/screenshots
+          if-no-files-found: ignore

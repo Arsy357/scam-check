@@ -74,7 +74,20 @@ cd apps/web && npm run lint && npm run typecheck && npm test
 
 Test samples are harmless files built by the tests. Never test with real malware.
 
+## Android app
+
+`apps/android` warns you by itself when a WhatsApp, Telegram or SMS notification looks like a scam. It runs the same rules as the server, on the phone, and **has no internet permission**, so it cannot send your messages anywhere.
+
+GitHub builds it on every change and tests it on a virtual phone. To install a build, download **verglas-app** from the latest [Android run](https://github.com/Arsy357/scam-check/actions/workflows/android.yml), unzip it, and with your phone connected by USB run `adb install -r app-debug.apk`.
+
+The rules are written once, in `apps/ai/app/rules.py`. After changing them, run `python -m eval.export_android` in `apps/ai`. A test fails if you forget.
+
+It cannot see attachments, muted chats, or messages in a chat you have open.
+
 ## More
+
+- [Product plan](docs/product.md): who it is for, what could kill it, and what has to be true at each stage
+- [Privacy policy draft](docs/privacy.md)
 
 - [Security design](docs/security.md): what could go wrong and what stops it
 - [Scaling](docs/scaling.md): limits, costs and what changes with more users

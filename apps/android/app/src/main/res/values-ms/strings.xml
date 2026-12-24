@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="language" translatable="false" tools:ignore="Untranslatable">ms</string>
+
+    <string name="intro_title">Dapat amaran sebelum anda tekan</string>
+    <string name="intro_body">Verglas membaca pemberitahuan mesej baharu daripada WhatsApp, Telegram dan SMS, dan memberi amaran apabila ada yang kelihatan seperti penipuan.</string>
+    <string name="intro_privacy">Semuanya berlaku dalam telefon anda. Verglas tiada akses internet, jadi ia tidak boleh menghantar mesej anda kepada sesiapa. Ia juga tidak menyimpannya.</string>
+    <string name="intro_limits">Ia tidak dapat melihat lampiran, dan tidak akan mengesan semua penipuan.</string>
+    <string name="allow_notifications">Benarkan amaran</string>
+    <string name="allow_access">Benarkan akses mesej</string>
+    <string name="access_help">Jika suis berwarna kelabu: buka Tetapan, Aplikasi, Verglas, tekan tiga titik, pilih \"Benarkan tetapan terhad\", kemudian cuba lagi.</string>
+
+    <string name="on_title">Verglas sedang berjaga</string>
+    <string name="on_body">Anda akan diberi amaran jika mesej kelihatan seperti penipuan.</string>
+    <string name="paused_title">Verglas dijeda</string>
+    <string name="paused_body">Anda tidak akan menerima amaran sehingga ia dihidupkan semula.</string>
+    <string name="pause">Jeda</string>
+    <string name="resume">Hidupkan semula</string>
+    <string name="checked">Mesej disemak</string>
+    <string name="warned">Amaran diberi</string>
+    <string name="practice">Hantar amaran latihan</string>
+    <string name="forget_trusted">Lupakan sembang yang saya percayai</string>
+
+    <string name="channel_name">Amaran penipuan</string>
+    <string name="channel_description">Memberitahu anda apabila mesej kelihatan seperti penipuan.</string>
+    <string name="warning_high">Mungkin penipuan: jangan tekan atau balas</string>
+    <string name="warning_medium">Berhati-hati dengan mesej ini</string>
+    <string name="warning_from">Daripada %1$s. %2$s</string>
+    <string name="see_why">Lihat sebab</string>
+    <string name="trust_chat">Saya percaya sembang ini</string>
+
+    <string name="high_title">Besar kemungkinan penipuan</string>
+    <string name="high_body">Jangan balas, tekan atau bayar.</string>
+    <string name="medium_title">Berhati-hati</string>
+    <string name="medium_body">Ada tanda amaran. Semak dahulu sebelum bertindak.</string>
+    <string name="from">Daripada %1$s</string>
+    <string name="what_to_do">Apa perlu dibuat</string>
+    <string name="why">Sebabnya</string>
+    <string name="step_link">Jangan buka pautan atau apa-apa fail yang dihantar.</string>
+    <string name="step_secret">Jangan kongsi TAC, OTP atau kata laluan. Bank tidak akan memintanya.</string>
+    <string name="step_verify">Hubungi sendiri orang atau organisasi itu melalui nombor yang anda percayai.</string>
+    <string name="step_997">Sudah bayar atau kongsi kod? Telefon 997 sekarang. Talian dibuka 24 jam.</string>
+    <string name="call_997">Telefon 997</string>
+    <string name="check_online">Salin dan semak di laman web Verglas</string>
+    <string name="check_online_note">Hanya mesej ini disalin, dan hanya apabila anda menekannya.</string>
+    <string name="done">Selesai</string>
+</resources>
