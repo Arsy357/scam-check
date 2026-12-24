@@ -9,3 +9,6 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+
+# Written by `next dev`
+apps/web/AGENTS.md
