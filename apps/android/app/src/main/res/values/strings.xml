@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Verglas</string>
+    <string name="language" translatable="false">en</string>
+
+    <string name="intro_title">Get warned before you tap</string>
+    <string name="intro_body">Verglas reads your new message notifications from WhatsApp, Telegram and SMS, and warns you when one looks like a scam.</string>
+    <string name="intro_privacy">This happens on your phone. Verglas has no internet access, so it can\'t send your messages to anyone. It doesn\'t save them either.</string>
+    <string name="intro_limits">It can\'t see attachments, and it won\'t catch every scam.</string>
+    <string name="allow_notifications">Allow warnings</string>
+    <string name="allow_access">Allow message access</string>
+    <string name="access_help">If the switch is greyed out: open Settings, Apps, Verglas, tap the three dots, choose \"Allow restricted settings\", then try again.</string>
+
+    <string name="on_title">Verglas is watching</string>
+    <string name="on_body">You\'ll get a warning if a message looks like a scam.</string>
+    <string name="paused_title">Verglas is paused</string>
+    <string name="paused_body">You won\'t get warnings until you turn it back on.</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Turn back on</string>
+    <string name="checked">Messages checked</string>
+    <string name="warned">Warnings given</string>
+    <string name="practice">Send a practice warning</string>
+    <string name="practice_message" translatable="false">Akaun anda telah dibekukan. Sila masukkan TAC dalam 24 jam di http://maybank2u-verify.top</string>
+    <string name="practice_sender" translatable="false">+60 11-0000 0000</string>
+    <string name="forget_trusted">Forget chats I trusted</string>
+
+    <string name="channel_name">Scam warnings</string>
+    <string name="channel_description">Tells you when a message looks like a scam.</string>
+    <string name="warning_high">Likely scam: don\'t tap or reply</string>
+    <string name="warning_medium">Be careful with this message</string>
+    <string name="warning_from">From %1$s. %2$s</string>
+    <string name="see_why">See why</string>
+    <string name="trust_chat">I trust this chat</string>
+
+    <string name="high_title">Very likely a scam</string>
+    <string name="high_body">Don\'t reply, tap or pay.</string>
+    <string name="medium_title">Be careful</string>
+    <string name="medium_body">This has warning signs. Check before you do anything.</string>
+    <string name="from">From %1$s</string>
+    <string name="what_to_do">What to do</string>
+    <string name="why">Why</string>
+    <string name="step_link">Don\'t open the link, or any file they send.</string>
+    <string name="step_secret">Never share a TAC, OTP or password. Banks never ask for them.</string>
+    <string name="step_verify">Contact the person or organisation yourself, using a number you already trust.</string>
+    <string name="step_997">Already paid or shared a code? Call 997 now. It\'s open 24 hours.</string>
+    <string name="call_997">Call 997</string>
+    <string name="check_online">Copy it and check on the Verglas website</string>
+    <string name="check_online_note">Only this message is copied, and only when you tap.</string>
+    <string name="done">Done</string>
+</resources>
