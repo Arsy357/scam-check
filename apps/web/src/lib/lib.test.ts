@@ -21,8 +21,13 @@ describe("highlight", () => {
 });
 
 describe("nextSteps", () => {
-  it("always warns about links and codes when the risk is high", () => {
-    expect(nextSteps("high", [], "en").map((s) => s.id)).toEqual(["link", "secret"]);
+  it("always warns about codes when the risk is high", () => {
+    expect(nextSteps("high", [], "en").map((s) => s.id)).toEqual(["secret", "verify"]);
+  });
+
+  it("only mentions a link when the message has one", () => {
+    expect(nextSteps("high", ["credential_request"], "en").map((s) => s.id)).not.toContain("link");
+    expect(nextSteps("high", ["suspicious_link"], "en").map((s) => s.id)).toContain("link");
   });
 
   it("lists each step once", () => {

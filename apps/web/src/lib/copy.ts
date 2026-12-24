@@ -115,6 +115,6 @@ const ORDER: StepId[] = ["link", "secret", "bank", "mule", "verify"];
 /** Advice is picked by code from a fixed list. The model never writes it. */
 export function nextSteps(level: RiskLevel, flags: FlagType[], language: Language) {
   const wanted = new Set(flags.map((flag) => STEP_FOR_FLAG[flag]));
-  if (level === "high") wanted.add("link").add("secret");
+  if (level === "high") wanted.add("secret").add("verify");
   return ORDER.filter((id) => wanted.has(id)).map((id) => ({ id, text: STEPS[id][language] }));
 }

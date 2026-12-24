@@ -4,7 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Scam Check",
+  title: "Verglas",
   description: "Paste a suspicious SMS or WhatsApp message and see the warning signs.",
 };
 

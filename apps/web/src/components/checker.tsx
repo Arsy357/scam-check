@@ -69,7 +69,7 @@ export function Checker() {
   return (
     <div className="mx-auto w-full max-w-2xl px-5 pb-16">
       <header className="flex h-16 items-center justify-between">
-        <span className="font-semibold tracking-tight">Scam Check</span>
+        <span className="font-semibold tracking-tight">Verglas</span>
         {canSwitch && (
           <div role="group" aria-label="Language / Bahasa" className="flex gap-1">
             {(["en", "ms"] as const).map((code) => (
@@ -125,7 +125,7 @@ export function Checker() {
               {state.view === "form" && state.error && <p className="font-medium text-high">{t.errors[state.error]}</p>}
               {state.view === "form" && state.error === "UNAVAILABLE" && (
                 <ul className="mt-3 list-disc space-y-2 pl-5">
-                  {nextSteps("high", ["threat"], language).map((step) => (
+                  {nextSteps("high", ["suspicious_link", "threat"], language).map((step) => (
                     <li key={step.id}>{step.text}</li>
                   ))}
                 </ul>

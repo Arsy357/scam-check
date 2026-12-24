@@ -11,7 +11,7 @@ from .providers import Provider, get_provider
 from .schemas import AnalyzeRequest, AnalyzeResponse
 
 VERSION = "0.1.0"
-app = FastAPI(title="scam-check AI service", version=VERSION)
+app = FastAPI(title="Verglas AI service", version=VERSION)
 
 
 def require_token(authorization: Annotated[str, Header()] = "") -> None:

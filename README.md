@@ -1,6 +1,8 @@
-# Scam Check
+# Verglas
 
-Paste a suspicious SMS or WhatsApp message in Malay, English or a mix. Scam Check shows how risky it looks, what to do next, and the exact words that gave it away.
+*Verglas: thin, clear ice on a road. It looks safe until you step on it.*
+
+Paste a suspicious SMS or WhatsApp message in Malay, English or a mix. Verglas shows how risky it looks, what to do next, and the exact words that gave it away.
 
 ## How it works
 
