@@ -1,5 +1,6 @@
 package app.verglas.guard
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.ParcelFileDescriptor
@@ -7,7 +8,6 @@ import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,8 +46,7 @@ class PhoneTest {
         assertEquals(0, notifications.activeNotifications.size)
 
         post("scam", "+60110000000", "Sila_masukkan_TAC:_http://maybank2u-verify.top".replace("_", " "))
-        val warning = waitForWarning()
-        assertTrue(warning, warning.contains(context.getString(R.string.warning_high)))
+        assertEquals(context.getString(R.string.warning_high), waitForWarning())
         screenshot("warning")
 
         context.startActivity(
@@ -73,7 +72,7 @@ class PhoneTest {
 
     private fun waitForWarning(): String {
         repeat(20) {
-            notifications.activeNotifications.firstOrNull()?.let { return it.notification.extras.toString() }
+            notifications.activeNotifications.firstOrNull()?.let { return it.notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString() }
             SystemClock.sleep(500)
         }
         return "no warning appeared. Listener allowed: ${MessageListener.isAllowed(context)}"
