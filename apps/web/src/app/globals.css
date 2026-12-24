@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --radius: 0.5rem;
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
+  --muted: #f2f2f2;
+  --muted-foreground: #5c5c5c;
+  --border: #e5e5e5;
+  --input: #c9c9c9;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --ring: #0068d6;
+  /* Risk is the only place the page uses strong colour. */
+  --high: #b91c1c;
+  --high-soft: #fdecec;
+  --medium: #8a4b00;
+  --medium-soft: #fff4dc;
+  --low: #2f5d50;
+  --low-soft: #edf5f2;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-high: var(--high);
+  --color-high-soft: var(--high-soft);
+  --color-medium: var(--medium);
+  --color-medium-soft: var(--medium-soft);
+  --color-low: var(--low);
+  --color-low-soft: var(--low-soft);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
