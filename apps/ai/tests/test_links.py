@@ -54,6 +54,11 @@ def test_real_bank_page_is_low(client):
     assert reply.json()["risk_level"] == "low"
 
 
+def test_a_password_box_is_not_called_a_tac(client):
+    html = "<title>Forum</title><input type=password placeholder=Password>"
+    assert kinds(inspect(client, "https://forum.example.com", html)) == {"asks_login"}
+
+
 def test_ordinary_page_is_low(client):
     reply = inspect(client, "https://example.com", "<title>Recipes</title><input name=search>")
     assert reply.json()["red_flags"] == []

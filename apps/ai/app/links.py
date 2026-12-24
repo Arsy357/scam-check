@@ -24,6 +24,7 @@ MAX_SCREENSHOT = 3_000_000
 BRAND_NAMES = {
     brand: re.compile(r"\btouch\s?'?\s?n\s?'?\s?go" if brand == "touchngo" else rf"\b{brand}", re.I) for brand in BRANDS
 }
+PASSWORD_WORDS = re.compile(r"pass ?(?:word|code)|kata ?laluan", re.I)  # normal on any login page
 PRIVATE_SUFFIXES = (".local", ".internal", ".localhost", ".lan", ".home", ".arpa")
 
 EXPLANATIONS: dict[str, dict[Language, str]] = {
@@ -183,7 +184,7 @@ def link_findings(url: str, page: Page | None, language: Language) -> tuple[list
     if any(belongs_to(host, d) for domains in BRANDS.values() for d in domains):
         return list(found.values()), facts  # the real bank is allowed to ask you to log in
 
-    secret = next((f.strip() for f in facts.fields if SECRET_WORDS.search(f)), None)
+    secret = next((f.strip() for f in facts.fields if SECRET_WORDS.search(PASSWORD_WORDS.sub("", f))), None)
     if secret or facts.has_password:
         brand = next((b for b, p in BRAND_NAMES.items() if p.search(f"{facts.title} {facts.text}")), None)
         if brand:
