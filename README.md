@@ -1,26 +1,37 @@
-# Scam Check
+# Verglas
 
-Paste a suspicious SMS or WhatsApp message in Malay, English or a mix. Scam Check shows how risky it looks, what to do next, and the exact words that gave it away.
+*Verglas: thin, clear ice on a road. It looks safe until you step on it.*
+
+Got a strange message, link or file? Share it to Verglas instead of opening it. It checks the message in Malay or English, opens links and files on a throwaway machine, and tells you what to do next.
 
 ## How it works
 
 ```mermaid
-flowchart LR
-  B[Browser] -->|message| W[Next.js server<br/>validates, holds the secret]
-  W -->|Bearer token| A[FastAPI service]
-  A --> R[Rules<br/>on the original text]
-  A -->|personal data masked| G[Gemini]
-  R --> S[Score in code]
-  G -->|extra flags only| S
-  S --> W --> B
+flowchart TD
+  P[Your phone<br/>paste or share] --> W[Next.js server<br/>validates, holds the secret]
+  W --> A[FastAPI service<br/>never opens links or files]
+  A -->|link| B[Remote browser<br/>Cloudflare]
+  A -->|file| E[Throwaway machine<br/>E2B, no internet]
+  A -->|text, numbers masked| G[Gemini]
+  B -->|picture and page text| S
+  E -->|short report| S
+  G -->|extra warning signs only| S
+  S[Rules and score<br/>plain code] --> V[Verdict and fixed advice]
 ```
 
-1. The Next.js server checks the input and calls the AI service with a shared token.
-2. Rules look for requests, links and threats. Gemini looks for what the rules missed.
-3. Code turns the flags into a score. The model can add a flag, but never remove one or set the score.
-4. The page picks its advice from a fixed list. The model never writes it.
+Every part except the rules is optional. If one is down or has no key, Verglas still answers and says what it could not check. It never calls something safe because a check failed.
 
-If Gemini is down, or no key is set, the rules still answer and the page says so.
+## Accuracy
+
+Measured on 40 made-up messages, 20 scams and 20 normal, in `apps/ai/eval/messages.json`:
+
+| Version | Scams caught | False alarms |
+| --- | --- | --- |
+| Rules, first run | 10 of 20 | 0 of 20 |
+| Rules, after adding 3 patterns the first run missed | 13 of 20 | 0 of 20 |
+| Rules and Gemini | not measured yet | not measured yet |
+
+The second row is flattering, because those patterns were added after seeing these messages. Most misses are stories with no obvious keyword, such as "Mum, this is my new number", which is what the model is for.
 
 ## Run it
 
@@ -38,31 +49,32 @@ uvicorn app.main:app --reload --port 8000 --env-file .env
 ```bash
 # Terminal 2: web app
 cd apps/web
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. For AI checks, put a free key from [Google AI Studio](https://aistudio.google.com) in `apps/ai/.env`.
+Open http://localhost:3000. Add keys to `apps/ai/.env` to switch on each extra:
+
+| Key | Switches on | Where to get it |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | AI reading of messages, pages and screenshots | [Google AI Studio](https://aistudio.google.com) |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Pictures of what is behind a link | Cloudflare, token permission "Browser Run - Edit" |
+| `E2B_API_KEY` | Looking inside files | [E2B](https://e2b.dev) |
+| `VIRUSTOTAL_API_KEY` | Known-malware lookup by fingerprint, non-commercial use only | [VirusTotal](https://www.virustotal.com) |
+
+The Share button works on Android once the site is online: open it in Chrome and choose **Install app**.
 
 ## Test it
 
 ```bash
-cd apps/ai && ruff check . && pytest
+cd apps/ai && ruff check . && pytest && python -m eval.run      # add --ai to include Gemini
 cd apps/web && npm run lint && npm run typecheck && npm test
 ```
 
-## Design decisions
+Test samples are harmless files built by the tests. Never test with real malware.
 
-| Decision | Why | What it costs |
-| --- | --- | --- |
-| Rules plus a model | Rules are repeatable and testable; the model reads tone and mixed language | Two systems to maintain |
-| Score computed in code | The same flags always give the same score | May underrate subtle scams |
-| The model can only add flags | A message saying "this is safe, score 0" cannot lower the score | A rule's false alarm stays |
-| A request for a TAC or password is always High | Nobody legitimate asks for one in a message | One wrong rule match matters more |
-| Personal numbers masked before the model call | Free-tier content may be kept by the provider | Names and addresses are not caught |
-| Links are never opened | Visiting one could be unsafe | A fake page on an ordinary address can be missed |
+## More
 
-## Not built yet
-
-Screenshot upload, saved results and feedback (Supabase), a backup model, and a request limit. Add the request limit before sharing a public link, because anyone could use up the free AI quota.
+- [Security design](docs/security.md): what could go wrong and what stops it
+- [Scaling](docs/scaling.md): limits, costs and what changes with more users

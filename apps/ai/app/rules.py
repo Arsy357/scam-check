@@ -15,8 +15,7 @@ RULES_VERSION = "v1"
 EXPLANATIONS: dict[str, dict[Language, str]] = {
     "credential_request": {
         "en": "It asks for a code, password or card detail. Banks never ask for these in a message.",
-        "ms": "Mesej ini meminta kod, kata laluan atau butiran kad. "
-        "Bank tidak akan memintanya melalui mesej.",
+        "ms": "Mesej ini meminta kod, kata laluan atau butiran kad. Bank tidak akan memintanya melalui mesej.",
     },
     "link_lookalike": {
         "en": "The link uses a known name but is not that organisation's website.",
@@ -54,6 +53,10 @@ EXPLANATIONS: dict[str, dict[Language, str]] = {
         "en": "It uses fear of arrest, legal action or a blocked account.",
         "ms": "Mesej ini menakutkan anda dengan tangkapan, tindakan undang-undang atau akaun disekat.",
     },
+    "app_file": {
+        "en": "It wants you to open an app file (.apk). Installing it can let scammers read your messages.",
+        "ms": "Mesej ini mahu anda membuka fail aplikasi (.apk). Jika dipasang, penipu boleh membaca mesej anda.",
+    },
     "off_platform": {
         "en": "It moves the chat to a private number or another app.",
         "ms": "Mesej ini mengalihkan perbualan ke nombor peribadi atau aplikasi lain.",
@@ -68,17 +71,22 @@ ASK = (
     r"(?:masukkan|hantar|berikan|beri|bagi|kongsi|isi|sahkan|kemas ?kini|enter|send|share|give"
     r"|provide|key in|type|submit|confirm|verify|update|reply with)"
 )
+SECRET_WORDS = re.compile(rf"\b{SECRET}\b", re.I)
 CREDENTIAL = re.compile(rf"\b{ASK}\b[^.,;!?\n]{{0,40}}?\b{SECRET}\b", re.I)
-# "never share", "jangan sesekali kongsi", "will never ask you to give"
-NEGATED = re.compile(
-    r"\b(?:never|not|don'?t|won'?t|jangan|tidak|tak|elak(?:kan)?)\b((?:\s+\w+){0,4})\s*$", re.I
+# "forward me the code": a stolen WhatsApp login, or gift cards. "Enter the promo code" is fine.
+SEND_ME_CODE = re.compile(
+    r"\b(?:forward|send|give|hantar|bagi|beri|share)(?:\s+\w+)?\s+(?:me|us|saya|kami)\b[^.,;!?\n]{0,20}\b(?:codes?|kod)\b",
+    re.I,
 )
+# "never share", "jangan sesekali kongsi", "will never ask you to give"
+NEGATED = re.compile(r"\b(?:never|not|don'?t|won'?t|jangan|tidak|tak|elak(?:kan)?)\b((?:\s+\w+){0,4})\s*$", re.I)
 # "do not ignore this and enter your TAC" is still a request.
 NOT_REALLY_NEGATED = re.compile(r"\b(?:ignore|delay|wait|worry|abai\w*|tangguh\w*|risau)\b", re.I)
 
 MONEY = r"(?:rm|myr)\s?\d[\d,.]*"
 
 PATTERNS: list[tuple[FlagType, Severity, re.Pattern[str]]] = [
+    ("app_file", "high", re.compile(r"\S*\.x?apks?\b", re.I)),
     (
         "threat",
         "high",
@@ -164,18 +172,18 @@ BRANDS: dict[str, tuple[str, ...]] = {
 }
 
 
-def _belongs_to(host: str, domain: str) -> bool:
+def belongs_to(host: str, domain: str) -> bool:
     return host == domain or host.endswith("." + domain)
 
 
-def _check_link(url: str) -> tuple[Severity, str] | None:
+def check_link(url: str) -> tuple[Severity, str] | None:
     has_scheme = "://" in url
     try:
         parts = urlsplit(url if has_scheme else "//" + url)
         host = (parts.hostname or "").lower()
     except ValueError:
         return "high", "link_odd"
-    if not parts.username and (not host or _belongs_to(host, "gov.my") or host in {"wa.me", "t.me"}):
+    if not parts.username and (not host or belongs_to(host, "gov.my") or host in {"wa.me", "t.me"}):
         return None
     if parts.username:  # https://maybank2u.com.my@evil.example opens evil.example
         return "high", "link_lookalike"
@@ -185,11 +193,11 @@ def _check_link(url: str) -> tuple[Severity, str] | None:
     except ValueError:
         pass
     for brand, official in BRANDS.items():
-        if brand in host.replace("-", "") and not any(_belongs_to(host, d) for d in official):
+        if brand in host.replace("-", "") and not any(belongs_to(host, d) for d in official):
             return "high", "link_lookalike"
     if "xn--" in host or host.rsplit(".", 1)[-1] in ODD_TLDS:
         return "high", "link_odd"
-    if any(_belongs_to(host, s) for s in SHORTENERS):
+    if any(belongs_to(host, s) for s in SHORTENERS):
         return "medium", "link_short"
     if url.lower().startswith("http://"):
         return "medium", "link_http"
@@ -197,7 +205,7 @@ def _check_link(url: str) -> tuple[Severity, str] | None:
 
 
 def _credential(text: str) -> str | None:
-    for match in CREDENTIAL.finditer(text):
+    for match in [*CREDENTIAL.finditer(text), *SEND_ME_CODE.finditer(text)]:
         clause = re.split(r"[.,;!?\n]", text[: match.start()])[-1]
         negated = NEGATED.search(clause)
         if negated and not NOT_REALLY_NEGATED.search(negated.group(1)):
@@ -228,7 +236,7 @@ def find_flags(text: str, language: Language) -> list[RedFlag]:
     links = []
     for match in URL.finditer(text):
         url = match.group().rstrip(".,;:!?)")
-        if verdict := _check_link(url):
+        if verdict := check_link(url):
             links.append((verdict[0] != "high", url, verdict))
     if links:
         _, url, (severity, reason) = min(links, key=lambda item: item[0])

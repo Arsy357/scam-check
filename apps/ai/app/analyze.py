@@ -9,7 +9,7 @@ from .rules import RULES_VERSION, find_flags
 from .schemas import AnalyzeRequest, AnalyzeResponse, Meta, ModelFlag, RedFlag
 from .scoring import level, score
 
-log = logging.getLogger("scam-check")
+log = logging.getLogger("verglas")
 
 
 def merge(original: str, masked: str, flags: list[RedFlag], extra: list[ModelFlag]) -> list[RedFlag]:
