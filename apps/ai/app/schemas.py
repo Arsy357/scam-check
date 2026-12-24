@@ -15,7 +15,27 @@ FlagType = Literal[
     "too_good_to_be_true",
     "threat",
     "off_platform",
+    "app_file",
 ]
+
+# Things found by looking inside a page or a file, on top of the message flags.
+FindingType = (
+    FlagType
+    | Literal[
+        "fake_login_page",
+        "asks_secret",
+        "asks_login",
+        "app_download",
+        "dangerous_file",
+        "disguised_file",
+        "reads_messages",
+        "hidden_risk",
+        "locked_file",
+        "archive_bomb",
+        "unchecked_file",
+        "known_malware",
+    ]
+)
 
 
 class TextInput(BaseModel):
@@ -72,3 +92,42 @@ class AnalyzeResponse(BaseModel):
     risk_level: Severity
     red_flags: list[RedFlag]
     meta: Meta
+
+
+class LinkRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=64)
+    url: str = Field(min_length=4, max_length=2000)
+    response_language: Language = "en"
+
+
+class FileMeta(BaseModel):
+    """Travels in a header, so the request body is nothing but the untouched file."""
+
+    request_id: str = Field(min_length=1, max_length=64)
+    filename: str = Field(min_length=1, max_length=255)
+    size: int = Field(ge=0)
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    response_language: Language = "en"
+
+
+class Finding(BaseModel):
+    type: FindingType
+    severity: Severity
+    evidence: str
+    explanation: str
+    source: Literal["rule", "model"]
+
+
+class InspectResponse(BaseModel):
+    request_id: str
+    risk_score: int
+    risk_level: Severity
+    red_flags: list[Finding]
+    looked_inside: bool
+    screenshot: str | None = None
+    page_title: str | None = None
+    ai_used: bool = False
+
+
+class ImageText(BaseModel):
+    text: str

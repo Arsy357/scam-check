@@ -2,21 +2,12 @@ import json
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from app.main import app
 from app.providers import GeminiProvider, get_provider
 from app.redact import redact
 
 AUTH = {"Authorization": "Bearer test-token"}
-
-
-@pytest.fixture
-def client(monkeypatch):
-    monkeypatch.setenv("AI_SERVICE_TOKEN", "test-token")
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    yield TestClient(app)
-    app.dependency_overrides.clear()
 
 
 def body(text: str) -> dict:
@@ -103,3 +94,11 @@ def test_redact_keeps_length_and_amounts():
     text = "Bayar RM1,500.00 ke 5641-2233-4455"
     assert len(redact(text)) == len(text)
     assert "RM1,500.00" in redact(text)
+
+
+def test_visitors_are_limited_separately(client):
+    a, b = {**AUTH, "X-Client-Key": "a"}, {**AUTH, "X-Client-Key": "b"}
+    replies = [client.post("/analyze", json=body("hi"), headers=a) for _ in range(21)]
+    assert [r.status_code for r in replies[19:]] == [200, 429]
+    assert 0 < replies[-1].json()["error"]["retry_after_s"] <= 60
+    assert client.post("/analyze", json=body("hi"), headers=b).status_code == 200

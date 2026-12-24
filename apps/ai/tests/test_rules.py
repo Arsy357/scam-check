@@ -22,6 +22,8 @@ SCAMS = [
     "Maybank: verify your account at https://maybank2u-secure.com/login within 2 hours",
     "Do not ignore this and enter your password to keep your account",
     "Jangan risau, masukkan kata laluan anda di sini",
+    "Jemput ke majlis kami. Buka kad: Kad_Kahwin.apk",
+    "Buy 5 gift cards and send me the codes now",
 ]
 
 LEGITIMATE = [
@@ -31,6 +33,8 @@ LEGITIMATE = [
     "Your parcel arrives today between 2pm and 4pm. Track it at https://www.pos.com.my",
     "Transfer of RM50.00 to Ali was successful on 12 Dec.",
     "Jom lunch esok? Aku belanja.",
+    "Enter the promo code RAYA20 at checkout for 20% off.",
+    "Don't send me the code, keep it private.",
     "Login to https://www.maybank2u.com.my to view your statement.",
     "Sila semak status anda di https://mytax.hasil.gov.my",
 ]
